@@ -1,0 +1,11 @@
+# Producto punto con MPI
+
+Desde la carpeta `03-Tarea`, compila con un compilador C++ que tenga MPI y ejecuta el programa con 1, 2, 4 y 8 procesos. Yo use lo siguiente, se que se puede que le haga el txt y asi tambien sirve para el .py que me hace el .png. 
+
+```bash
+mpic++ -O2 -std=c++11 producto_punto_mpi.cpp -o producto_punto_mpi
+for p in 1 2 4 8; do
+    mpirun -np "$p" ./producto_punto_mpi
+done
+```
+
