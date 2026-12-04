@@ -9,11 +9,10 @@ Tener instalado **Python 3.11** con pip. Esta es la serie de Python que se usó 
 ## Ejecución
 
 Abra en una terminal la carpeta que contiene main.py, calculos.py y graficas.py. 
-
+Eso le dara un outputs con ciertos datos que fueron utilizados para el analisis posterior.
 **macOS o Linux**
 
 ```sh
-python3.11 -m venv .venv
 .venv/bin/python -m pip install numpy matplotlib "omp4py==0.1"
 .venv/bin/python main.py --hilos 1 2 4 8 --repeticiones 7
 ```
