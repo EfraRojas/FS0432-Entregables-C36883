@@ -3,6 +3,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+#Aca se le paso a chatgpt el codigo de calculos.py y le datalle como queria las graficas con un ejemplo de un codigo de los primeros trabajos en clase donde se usaba matplotlib, solo cambie unas cosas ahi por gusto estetico, como las .legend o las labels
+
+
+
 def guardar(fig, carpeta, nombre):
     fig.savefig(carpeta/f"{nombre}.png", dpi=180, bbox_inches="tight")
     fig.savefig(carpeta/f"{nombre}.pdf", bbox_inches="tight")
@@ -89,20 +93,6 @@ def convergencia(salida, pasos, errores, orden, t, T, U):
     ax[1].set(xlabel=r"$\tau$", ylabel=r"$(E-E_0)/E_0$", title="Deriva energética en seis períodos")
     ax[1].ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
     guardar(fig, salida, "05_validacion")
-
-def modos(salida, n):
-    # Diagrama conceptual: no representa nucleones ni densidades microscopicas.
-    fig, ax = plt.subplots(1, 2, figsize=(11, 3.5))
-    xx = np.linspace(-3, 3, 400)
-    for a, titulo, centros in zip(ax, ["Traslación: omega = 0", "Vibración interna: omega = omega0"],
-                                  [(.55, .55), (n.N/n.A*.8, -n.Z/n.A*.8)]):
-        a.plot(xx, np.exp(-((xx-centros[0])/.85)**2), color=rojo, label="Protones")
-        a.plot(xx, np.exp(-((xx-centros[1])/.85)**2), "--", color=azul, label="Neutrones")
-        a.axvline(0, color="gray", lw=1)
-        a.set(title=titulo, xlabel="Posición esquemática (sin escala física)", ylabel="Perfil normalizado ilustrativo")
-        a.legend(fontsize=9)
-    guardar(fig, salida, "06_modos_colectivos")
-
 
 def generar(datos, salida):
     salida.mkdir(parents=True, exist_ok=True)

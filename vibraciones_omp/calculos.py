@@ -84,7 +84,7 @@ def relativo(beta=0., fuerza=0., razon=1., balance=False):
 
 
 def modos(nucleo):
-    #Problema generalizado K*a=w^2*M*a via matriz simetrica
+    
     masas = MNUCLEON*np.array([nucleo.Z, nucleo.N])
     K = nucleo.k*np.array([[1., -1.], [-1., 1.]])
     invraiz = np.diag(1/np.sqrt(masas))
@@ -101,7 +101,6 @@ def comprobar(nombre, valor, limite, pruebas):
 
 
 def validar(n, h):
-    #Pruebas contra soluciones analiticas e invariantes independientes
     pruebas = []
     ev, vec = modos(n)
     comprobar("Modo de traslacion: |w^2|/w0^2", abs(ev[0])/n.w0**2, 1e-12, pruebas)
@@ -109,7 +108,6 @@ def validar(n, h):
     M = np.diag(MNUCLEON*np.array([n.Z, n.N]))
     comprobar("Ortogonalidad respecto a M", np.max(abs(vec.T@M@vec-np.eye(2))),
               1e-12, pruebas)
-    # Centro de masa en movimiento: evita una prueba trivial con X=0.
     X0, V0 = .13, .07
     y0 = [X0+n.N/n.A, X0-n.Z/n.A, V0, V0]
     t, y = integrar(sistema_completo(n), y0, 12*np.pi, h)
@@ -128,7 +126,6 @@ def validar(n, h):
     _, yf = integrar(relativo(.12, .08, .95, True), [0., 0., 0., 0.], 60., h)
     E = .5*(yf[:, 0]**2+yf[:, 1]**2)
     comprobar("Balance E+Q-W (normalizado)", np.max(abs(E+yf[:, 2]-yf[:, 3])), 3e-6, pruebas)
-    # Error de estado al mismo tiempo final, para evitar comparar mallas distintas.
     pasos = np.array([.2, .1, .05, .025])
     errores = []
     for paso in pasos:
@@ -141,7 +138,7 @@ def validar(n, h):
 
 
 def trayectoria(r, h, pasos, primero, salida):
-    """Integra u'=v y v'=-u-0.16v+0.03 cos(r*t) desde el reposo."""
+    #Integra u'=v y v'=-u-0.16v+0.03 cos(r*t) ; en reposo
     u, v = 0.0, 0.0
     for i in range(pasos):
         t = i*h
@@ -166,7 +163,7 @@ def barrido(frecuencias, h, pasos, primero, posiciones, equipo):
             equipo[j] = omp_get_num_threads()
             trayectoria(frecuencias[j], h, pasos, primero, posiciones[j])
 
-
+#
 def medir(frecuencias, paso, grupos, repeticiones):
     pasos = int(np.ceil(400/paso))
     t = np.linspace(0., 400., pasos+1)
@@ -189,7 +186,6 @@ def medir(frecuencias, paso, grupos, repeticiones):
             np.testing.assert_array_equal(posiciones, referencia)
 
     for ronda in range(repeticiones):
-        # Cambia el orden de ejecución para que no empiece siempre un hilo.
         inicio = ronda % len(grupos)
         for p in grupos[inicio:] + grupos[:inicio]:
             omp_set_num_threads(p)
@@ -197,7 +193,7 @@ def medir(frecuencias, paso, grupos, repeticiones):
             barrido(razones, h, pasos, primero, posiciones, equipo)
             tiempo = perf_counter() - antes
             if set(equipo) != {p}:
-                raise RuntimeError(f"El equipo cambió durante la medición de {p} hilos.")
+                raise RuntimeError(f"El equipo cambió durante la medición de {p} hilos")
             muestras[p].append(tiempo)
         print(f"Repetición {ronda+1}: " + " | ".join(
             f"{p} hilo(s) {muestras[p][-1]:.6f} s" for p in grupos), flush=True)
@@ -214,10 +210,10 @@ def simular(args):
     n = Nucleo(args.Z, args.N)
     d0, paso = args.d0, args.paso
     if not (0 < d0 <= .5 and .005 <= paso <= .05):
-        raise ValueError("Use 0 < d0 <= 0.5 y 0.005 <= paso <= 0.05.")
+        raise ValueError("Use 0 < d0 <= 0.5 y 0.005 <= paso <= 0.05")
     grupos = sorted(set([1, *args.hilos]))
     if min(grupos) < 1 or args.repeticiones < 1:
-        raise ValueError("Los hilos y las repeticiones deben ser positivos.")
+        raise ValueError("Los hilos y las repeticiones deben ser positivos")
     pruebas, pasos, errores, orden = validar(n, paso)
     escala = n.k*d0**2
     t, y = integrar(sistema_completo(n), [n.N/n.A, -n.Z/n.A, 0., 0.], 12*np.pi, paso)
@@ -242,9 +238,9 @@ def simular(args):
     fase_exacta = np.arctan2(.16*r, 1-r*r)
     comprobar("Amplitud estacionaria", np.max(abs(amplitud/exacta-1)), 1e-5, pruebas)
     comprobar("Fase estacionaria", np.max(abs(fase-fase_exacta)), 1e-5, pruebas)
-    print(f"\n{len(pruebas)} pruebas superadas. Orden RK4 = {orden:.5f}.")
-    print(f"E_GDR = {n.energia_gdr:.6f} MeV, k = {n.k:.6f} MeV/fm².")
-    print(f"Pico del barrido en r = {r[np.argmax(amplitud)]:.4f}.")
+    print(f"\n{len(pruebas)} pruebas superadas. Orden RK4 = {orden:.5f}")
+    print(f"E_GDR = {n.energia_gdr:.6f} MeV, k = {n.k:.6f} MeV/fm²")
+    print(f"Pico del barrido en r = {r[np.argmax(amplitud)]:.4f}")
     nucleos = [Nucleo(20, 20), Nucleo(40, 50), Nucleo(50, 70), Nucleo(82, 126)]
     return {
         "libre": (n, d0, t/n.w0, y, u, t, T, U, v),
